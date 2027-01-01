@@ -1,0 +1,66 @@
+/* Cincin kursor. Letak, ukuran, dan data-mode-nya ditulis track-cursor.ts; di sini hanya warna dan kejelasannya. */
+
+.cursor-ring {
+  /* Garis tipis di sisi dalam, supaya cincinnya tetap terbaca di atas foto. Bukan pendar. */
+  --hairline: color-mix(in srgb, var(--bg) 35%, transparent);
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  contain: strict;
+  border: 1.5px solid var(--accent);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    opacity 160ms ease-out,
+    border-color 200ms ease-out;
+
+  @media print {
+    display: none;
+  }
+}
+
+.cursor-ring[data-mode='free'] {
+  opacity: 0.9;
+}
+
+/* Mouse yang diam tidak perlu ditandai sejelas mouse yang bergerak. */
+.cursor-ring[data-mode='free'][data-still] {
+  opacity: 0.55;
+  transition-duration: 500ms, 200ms;
+}
+
+/* Di atas tulisan cincinnya mundur. */
+.cursor-ring[data-mode='text'] {
+  opacity: 0.35;
+}
+
+.cursor-ring[data-mode='dock'] {
+  --hairline: transparent;
+
+  opacity: 1;
+}
+
+/* Kartu yang disorot menyala dalam warna lapisannya sendiri, jadi cincinnya sedikit lebih terang dari itu. */
+.cursor-ring[data-mode='card'] {
+  --hairline: rgb(2 8 23 / 0.35);
+
+  border-color: color-mix(in srgb, var(--layer) 72%, #fff);
+  opacity: 1;
+}
+
+.cursor-ring[data-card='frontend'] {
+  --layer: var(--frontend);
+}
+
+.cursor-ring[data-card='backend'] {
+  --layer: var(--backend);
+}
+
+.cursor-ring[data-card='database'] {
+  --layer: var(--database);
+}

@@ -197,9 +197,9 @@ export class PanelSimulation {
     this.pointer.present = false
   }
 
-  /** Dek bisa bergerak saat halaman digulir, sementara pointernya diam. */
+  /** Kartu bisa pergi dari bawah pointer yang diam, dan dek bisa datang, misalnya saat halaman digulir. */
   hoverMayChange() {
-    return this.composition.stack !== null && this.pointer.present
+    return this.pointer.present && (this.hovering || this.composition.stack !== null)
   }
 
   /** true selama ada panel di bawah mouse. Stack lalu diam, supaya ubinnya tidak bergeser. */

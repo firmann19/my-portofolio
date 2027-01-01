@@ -37,6 +37,7 @@ Perintah lain: `npm run build`, `npm run preview`, `npm run lint`.
 | Warna halaman | `src/styles/index.css` (`:root` untuk gelap, `data-theme='light'` untuk terang) |
 | Warna objek 3D | `src/config/studio.ts` |
 | Latar halaman: bulan, kabut, dan rasi commit (`'moon'`) atau titik-titik bintang (`'stars'`) | `NIGHT_BACKGROUND` di `src/config/theme.ts` |
+| Bunyi kartu keahlian: keras, panjang, dan bahannya | `STROKES` dan `MATERIALS` di `src/utils/key-sound.ts` |
 | Lebar kolom halaman | `src/styles/index.css` (`--page-edge`) dan `src/config/page-frame.ts` |
 | Posisi objek 3D di tiap bagian | `src/scene/layout/` (satu berkas per bagian) |
 
@@ -155,6 +156,19 @@ Setelah deploy, periksa halaman utama, `/blogs/`, satu artikel, `/support/`, dan
 - Keyboard: Tab melewati ke-14 skill. Halaman bergulir sendiri ke lapisan skill itu, dan bingkai fokusnya tampil di sekeliling keterangan.
 - Dengan reduced motion, lapisan dan teksnya berganti seketika tanpa animasi.
 
+## Bunyi kartu keahlian
+
+Kartu keahlian berbunyi pelan saat disentuh mouse, ditekan, dan dilepas; di HP saat diketuk. Bunyinya dihitung dari kode (`src/utils/key-sound.ts`), tanpa berkas suara: kaca untuk frontend, aluminium untuk backend, batu untuk database. Kartu yang lewat di bawah mouse yang diam tidak berbunyi (`src/scene/panels/card-touch.ts`). Browser baru mengizinkan suara setelah klik, ketukan, atau tombol keyboard pertama, jadi sebelum itu kartunya diam.
+
+## Kursor
+
+Cincin tipis mengikuti kursor asli dengan sedikit jeda, di semua halaman. Kodenya di `src/components/cursor/`.
+
+- **Bentuknya** ditentukan di `cursor-target.ts`: menjadi bingkai tombol dan tautan yang ditunjuk, meredup di atas tulisan, dan menghilang di isian formulir, di kode QRIS, serta di tautan yang sudah punya penanda tembaga sendiri (`MARKED`). Tautan baru dengan penanda sendiri perlu ditambahkan ke daftar itu.
+- **Geraknya** di `track-cursor.ts`: ukuran (`SIZE`), jeda (`FLOAT`), dan regangannya (`STRETCH`). Warna dan kejelasannya di `cursor.css`.
+- **Di atas kartu tech stack** cincinnya melebar dan memakai warna lapisannya. Adegan 3D menulis kartu yang disorot ke `src/stores/cursor-cue.ts`.
+- **Tidak tampil** di layar sentuh, dengan reduced motion, dan selama halaman dijelajahi dengan tombol Tab.
+
 ## Satu layar, satu bagian
 
 Setiap bagian mengisi paling sedikit satu layar di bawah header, jadi saat pengunjung berhenti di awal atau akhir sebuah bagian, bagian lain tidak ikut terlihat. Ukurannya diatur di awal `src/styles/index.css`:
@@ -186,11 +200,12 @@ src/
     ui/          tombol, isian formulir, judul bagian, ikon
     layout/      header dan footer
     background/  langit malam, atau titik-titik bintang
+    cursor/      cincin yang mengikuti kursor
     support/     kartu dukungan
   scene/         objek 3D, dimuat terpisah dari halaman
   data/          isi yang Anda ganti: portofolio, blog, dukungan
   config/        tema, warna, dan ukuran yang dipakai bersama
-  stores/        nilai yang dibagikan halaman ke adegan 3D
+  stores/        nilai yang dibagikan halaman dan adegan 3D
   hooks/         hook yang dipakai lebih dari satu bagian
   services/      pengiriman email
   utils/         fungsi kecil
@@ -212,7 +227,7 @@ content/         artikel dan foto aslinya
   - `motion/`: geraknya. `stances.ts`: sikap di tiap section, termasuk melayang di Projects. `motion.ts`: perpindahan antarsikap dan reaksinya. `tether.ts`: tali tembaga ke jendela proyek. `reach.ts`: mengukur lebar Arka dari semua sikapnya; `src/scene/layout/` memakainya supaya panel tidak pernah tertutup badannya.
   - `fragments/`: serpihan saat Arka terurai dan tersusun lagi.
 - `src/scene/layout/`: letak Arka dan semua panel, satu berkas per bagian. `create-composition.ts` memilih susunannya, `arrange.ts` berisi ukuran dan alat yang dipakai bersama
-- `src/scene/panels/`: panel kaca: gerak (`simulation.ts`), tampilan, tulisan, dan interaksinya
+- `src/scene/panels/`: panel kaca: gerak (`simulation.ts`), tampilan, tulisan, interaksi, dan bunyi sentuhannya (`card-touch.ts`)
 - `src/scene/skill-stack/`: susunan tiga lapisan keahlian di Skills
 - `src/scene/craft/`: objek di bagian kontak yang mengikuti isi formulir
 - `src/scene/stage/`: menyatukan semuanya: lampu, bayangan, urutan kerja tiap frame, dan penyesuaian resolusi. `grip-overlay.ts`: jari Arka yang tampak di depan jendela proyek

@@ -1,3 +1,4 @@
+import { Cursor } from '@/components/cursor/cursor'
 import { Footer } from '@/components/layout/footer/footer'
 import { Header } from '@/components/layout/header/header'
 import { NightSky } from '@/components/background/night-sky'
@@ -31,6 +32,7 @@ export function SitePage({ data, body }: SitePageProps) {
         <Content data={data} body={body} />
       </main>
       <Footer reducedMotion={reducedMotion} current={data.kind === 'support' ? '/support/' : data.kind === 'missing' ? undefined : '/blogs/'} />
+      <Cursor theme={theme} reducedMotion={reducedMotion} />
     </div>
   )
 }

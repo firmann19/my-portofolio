@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
+import { Cursor } from '@/components/cursor/cursor'
 import { Footer } from '@/components/layout/footer/footer'
 import { Header } from '@/components/layout/header/header'
 import { NightSky } from '@/components/background/night-sky'
@@ -79,6 +80,7 @@ export function HomePage() {
         <Contact reducedMotion={reducedMotion} onCueChange={setContactCue} />
       </main>
       <Footer reducedMotion={reducedMotion} />
+      <Cursor theme={theme} reducedMotion={reducedMotion} />
     </>
   )
 }

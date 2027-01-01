@@ -9,8 +9,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react'
-import { skills } from '@/data/portfolio'
+import { skills, type SectionId } from '@/data/portfolio'
 import type { FigureReaction, FigureReactionKind } from '../figure/types'
+import { CardTouch } from './card-touch'
 import type { PanelSimulation } from './simulation'
 
 /** Jeda singkat saat pointer melewati celah antar panel, supaya panel tidak berkedip. */
@@ -36,8 +37,7 @@ interface Press {
 
 interface InteractionOptions {
   simulationRef: RefObject<PanelSimulation | null>
-  /** Di section keahlian panel adalah ubin yang dipilih dan ditekan. Di section lain panel bisa didorong dan diseret. */
-  selectable: boolean
+  section: SectionId
   reducedMotion: boolean
   activeSkillId: string | null
   onActiveSkillChange: (id: string | null) => void
@@ -45,11 +45,14 @@ interface InteractionOptions {
 
 export function usePanelInteraction({
   simulationRef,
-  selectable,
+  section,
   reducedMotion,
   activeSkillId,
   onActiveSkillChange,
 }: InteractionOptions) {
+  /** Di section keahlian panel adalah ubin yang dipilih dan ditekan. Di section lain panel bisa didorong dan diseret. */
+  const selectable = section === 'skills'
+  const [touch] = useState(() => new CardTouch())
   const reaction = useRef<FigureReaction>({ kind: 'poke', count: 0 })
   const [hovering, setHovering] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -98,6 +101,8 @@ export function usePanelInteraction({
     if (selectable) return release
   }, [selectable, release])
   useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
+  useEffect(() => touch.listen(), [touch])
+  useEffect(() => () => touch.moveAway(), [touch, section])
 
   const handlers = useMemo<PanelHandlers>(() => {
     const point = (index: number) => {
@@ -109,6 +114,7 @@ export function usePanelInteraction({
     return {
       enter: (index) => {
         if (pressed.current?.dragging) return
+        touch.enter(index)
         point(index)
         setHovering(latest.current.selectable || !latest.current.reducedMotion)
         simulationRef.current?.setHovering(true)
@@ -116,31 +122,37 @@ export function usePanelInteraction({
       leave: () => {
         if (pressed.current?.dragging) return
         window.clearTimeout(leaveTimer.current)
-        leaveTimer.current = window.setTimeout(release, LEAVE_DELAY_MS)
+        leaveTimer.current = window.setTimeout(() => {
+          touch.leave()
+          release()
+        }, LEAVE_DELAY_MS)
       },
       press: (index, event) => {
         ignoreClick.current = false
-        if (event.button !== 0 || !event.isPrimary || latest.current.reducedMotion) return
-        const touch = event.pointerType === 'touch'
+        if (event.button !== 0 || !event.isPrimary) return
+        touch.press(index, event)
+        if (latest.current.reducedMotion) return
+        const byFinger = event.pointerType === 'touch'
         pressed.current = {
           index,
           pointerId: event.pointerId,
-          touch,
+          touch: byFinger,
           startX: event.clientX,
           startY: event.clientY,
           dragging: false,
         }
         simulationRef.current?.press(index)
         // Tanpa ini, mouse yang bergerak cepat ke atas teks halaman melepaskan panel.
-        if (!touch && !latest.current.selectable && event.target instanceof Element) event.target.setPointerCapture(event.pointerId)
+        if (!byFinger && !latest.current.selectable && event.target instanceof Element) event.target.setPointerCapture(event.pointerId)
       },
       tap: (index) => {
         if (ignoreClick.current) return
+        touch.tap(index)
         point(index)
         if (!latest.current.reducedMotion) simulationRef.current?.nudge(index)
       },
     }
-  }, [release, select, simulationRef])
+  }, [release, select, simulationRef, touch])
 
   const movePointer = (event: ReactPointerEvent<HTMLElement>) => {
     const world = simulationRef.current
@@ -164,6 +176,7 @@ export function usePanelInteraction({
     setDragging(true)
     handlers.enter(press.index)
     world.grab(press.index)
+    touch.grab(press.index, press.pointerId)
     react('grab')
   }
 
@@ -178,7 +191,9 @@ export function usePanelInteraction({
     setDragging(false)
     if (world?.release()) react('throw')
     // Panel terbang menjauh dari mouse yang diam. Di layar sentuh, pilihan bertahan seperti setelah diketuk.
-    if (!press.touch) release()
+    if (press.touch) return
+    touch.leave()
+    release()
   }
 
   const containerProps = {

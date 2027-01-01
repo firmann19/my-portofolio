@@ -65,7 +65,7 @@ export default function StudioScene({
 
   const { cursor, hovering, handlers, containerProps, release, reaction, react } = usePanelInteraction({
     simulationRef,
-    selectable: section === 'skills',
+    section,
     reducedMotion,
     activeSkillId,
     onActiveSkillChange,

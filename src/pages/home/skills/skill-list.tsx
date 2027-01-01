@@ -1,4 +1,5 @@
 import { layerLabels, skillLayers, skills, type Skill } from '@/data/portfolio'
+import { playKey } from '@/utils/key-sound'
 import { SkillIcon } from './skill-icon'
 
 interface SkillListProps {
@@ -34,7 +35,10 @@ export function SkillList({ activeSkillId, onActiveSkillChange, onSkillFocus }: 
                         onActiveSkillChange(id)
                       }}
                       onBlur={() => onActiveSkillChange(null)}
-                      onClick={() => onActiveSkillChange(id)}
+                      onClick={() => {
+                        onActiveSkillChange(id)
+                        playKey('tap', skill)
+                      }}
                       className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 font-medium transition-colors motion-reduce:transition-none ${
                         id === activeSkillId ? 'bg-fg text-bg' : 'bg-raised [&>svg]:text-accent'
                       }`}
