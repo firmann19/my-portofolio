@@ -22,6 +22,8 @@ interface Page {
 type Render = (data: PageData, body: string) => string
 
 const RENDERER = '/src/pages/render.tsx'
+/** Dari public/, untuk halaman yang tidak punya gambar sendiri. */
+const SHARE = { url: '/share.jpg', width: 1200, height: 630 }
 const MISSING: Page = {
   url: '/404.html',
   title: 'Page not found',
@@ -60,36 +62,48 @@ async function listPages(articles: Article[], images: Images): Promise<Page[]> {
   ]
 }
 
+const meta = (attribute: 'name' | 'property', key: string, value: string) =>
+  value && `<meta ${attribute}="${key}" content="${escape(value)}" />`
+
+/** Nama pemilik situs: bagian depan judul di index.html. */
+const readOwner = (html: string) => /<title>([^<|]*)/.exec(html)?.[1].trim() ?? ''
+
+/** Keterangan untuk mesin pencari dan pratinjau saat tautannya dibagikan. */
+function describe(page: Pick<Page, 'url' | 'title' | 'description' | 'image' | 'article'>, owner: string, found = true) {
+  const address = site.url.replace(/\/+$/, '')
+  const canonical = address && found ? address + page.url : ''
+  // Alamat gambarnya harus lengkap, jadi hanya ditulis kalau alamat situsnya sudah diisi.
+  const image = canonical ? (page.image ?? SHARE) : undefined
+  return [
+    meta('property', 'og:title', page.title),
+    meta('property', 'og:description', page.description),
+    meta('property', 'og:type', page.article ? 'article' : 'website'),
+    meta('property', 'og:site_name', owner),
+    meta('property', 'og:url', canonical),
+    ...(image
+      ? [
+          meta('property', 'og:image', address + image.url),
+          meta('property', 'og:image:width', String(image.width)),
+          meta('property', 'og:image:height', String(image.height)),
+        ]
+      : []),
+    meta('name', 'twitter:card', image ? 'summary_large_image' : 'summary'),
+    page.article ? meta('property', 'article:published_time', page.article.date) : '',
+    page.article ? meta('property', 'article:section', page.article.topic) : '',
+    canonical && `<link rel="canonical" href="${escape(canonical)}" />`,
+  ].filter(Boolean)
+}
+
 /** Menyisipkan halaman ke kerangka index.html, jadi ikon, tema, dan pengaturan lain di sana ikut terpakai. */
 function fillTemplate(template: string, page: Page, render: Render, styles: string[]) {
   const swap = (html: string, part: RegExp, next: string) => {
     if (!part.test(html)) throw new Error(`index.html: bagian ${part} tidak ditemukan, padahal dipakai halaman blog.`)
     return html.replace(part, () => next)
   }
-  const owner = /<title>([^<|]*)/.exec(template)?.[1].trim() ?? ''
-  const title = escape(`${page.title} | `) + owner
-  const address = site.url.replace(/\/+$/, '')
-  const canonical = address && page.data.kind !== 'missing' ? address + page.url : ''
-  const meta = (attribute: 'name' | 'property', key: string, value: string) =>
-    value && `<meta ${attribute}="${key}" content="${escape(value)}" />`
+  const owner = readOwner(template)
   const head = [
-    `<title>${title}</title>`,
-    meta('property', 'og:title', page.title),
-    meta('property', 'og:description', page.description),
-    meta('property', 'og:type', page.article ? 'article' : 'website'),
-    meta('property', 'og:site_name', owner),
-    meta('property', 'og:url', canonical),
-    ...(page.image
-      ? [
-          meta('property', 'og:image', address + page.image.url),
-          meta('property', 'og:image:width', String(page.image.width)),
-          meta('property', 'og:image:height', String(page.image.height)),
-        ]
-      : []),
-    meta('name', 'twitter:card', page.image ? 'summary_large_image' : 'summary'),
-    page.article ? meta('property', 'article:published_time', page.article.date) : '',
-    page.article ? meta('property', 'article:section', page.article.topic) : '',
-    canonical && `<link rel="canonical" href="${escape(canonical)}" />`,
+    `<title>${escape(`${page.title} | `)}${owner}</title>`,
+    ...describe(page, owner, page.data.kind !== 'missing'),
     page.data.kind === 'missing' ? '<meta name="robots" content="noindex" />' : '',
     ...styles.map((href) => `<link rel="stylesheet" href="${href}" />`),
   ]
@@ -208,6 +222,15 @@ export function blogs({ folder = 'content/blogs' } = {}): Plugin {
     },
 
     load: (id) => files.get(normalizePath(id)),
+
+    /** Halaman blog sudah mendapat keterangannya di fillTemplate, jadi di sini hanya halaman utama. */
+    transformIndexHtml(html, { path }) {
+      if (path !== '/index.html') return
+      const title = /<title>([^<]*)/.exec(html)?.[1].trim() ?? ''
+      const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? ''
+      const head = describe({ url: '/', title, description }, readOwner(html))
+      return html.replace('</title>', () => `</title>\n    ${head.join('\n    ')}`)
+    },
 
     /** Hanya gambar yang dipakai artikel terbit. Satu per satu, supaya foto besar tidak menghabiskan memori. */
     async generateBundle() {

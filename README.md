@@ -66,7 +66,7 @@ Artikel ditulis di [Pages CMS](https://app.pagescms.org), formulir gratis di bro
 
 1. Buat repositori di GitHub dan masukkan proyek ini ke sana. Pilih **Private**: foto asli yang diunggah tersimpan di repositori lengkap dengan data di dalamnya, termasuk lokasi pengambilannya. Folder `.claude/` tidak ikut, karena sudah ada di `.gitignore`.
 2. Hubungkan repositori itu ke hosting, lihat "Saat deploy" di bawah. Setelah itu, setiap perubahan di GitHub membuat situsnya dibangun ulang sendiri.
-3. Di Cloudflare, buka **Notifications**, tambahkan notifikasi Pages **Project updates**, lalu pilih **Deployment failed**. Tanpa ini tidak ada email kalau sebuah artikel gagal terbit.
+3. Kalau sebuah artikel gagal terbit, tandanya terlihat di samping komitnya di GitHub, dan masalahnya tertulis di log build Cloudflare.
 4. Buka https://app.pagescms.org, masuk dengan GitHub, lalu pasang GitHub App-nya. Pilih **Only select repositories**, dan centang repositori ini saja.
 5. Buka repositorinya di Pages CMS. Formulirnya sudah siap, karena diatur oleh `.pages.yml`.
 
@@ -136,11 +136,15 @@ Kalau nanti memakai payment gateway, yang diganti hanya langkah kedua dan ketiga
 
 ## Saat deploy
 
-1. Isi `url` di `src/data/site.ts` dengan alamat situsnya. Alamat kanonis dan gambar saat artikel dibagikan baru ditulis setelah ini diisi.
-2. Di [Cloudflare Pages](https://pages.cloudflare.com), buat proyek baru dari repositori GitHub-nya. Perintah build `npm run build`, folder hasil `dist`. Versi Node diambil dari `.nvmrc`. Paket gratisnya boleh untuk situs usaha dan cukup untuk 500 build per bulan; setiap simpan dan setiap unggah gambar di Pages CMS adalah satu build. Vercel Hobby tidak cocok, karena hanya untuk pemakaian nonkomersial.
-3. Pastikan alamat yang tidak ada menampilkan "Page not found". Cloudflare Pages memakai `404.html` dengan sendirinya. Di hosting lain, atur halaman galatnya ke file itu, dan matikan pengalihan ke `index.html` untuk "single page app". Situsnya harus berada di akar domain, bukan di subfolder.
-4. Periksa `/blogs/`, satu artikel, dan `/support/`, termasuk memuat ulang halamannya. Pastikan tidak ada draf yang ikut tampil.
-5. Kirim satu catatan dukungan dan satu pesan kontak sendiri, lalu lihat apakah keduanya sampai di Gmail.
+Situsnya berjalan di [Cloudflare Workers](https://dash.cloudflare.com), terhubung ke repositori GitHub ini. Setiap push ke `main` membangun dan menerbitkannya lagi.
+
+- **Pengaturan di Cloudflare** (Settings, lalu Build): perintah build `npm run build`, perintah deploy `npx wrangler deploy`. Versi Node diambil dari `.nvmrc`.
+- **`wrangler.jsonc`**: nama Worker, folder hasil (`dist`), dan halaman untuk alamat yang tidak ada (`404.html`). Namanya harus sama dengan nama Worker di Cloudflare.
+- **Batas gratis**: 3.000 menit build per bulan, dan kunjungan tanpa batas. Setiap simpan dan setiap unggah gambar di Pages CMS adalah satu build.
+- **Kalau alamat situsnya berubah**, misalnya memakai domain sendiri: ganti `url` di `src/data/site.ts` dan domain di pengaturan Web3Forms. Alamat kanonis dan gambar pratinjau memakai `url` itu.
+- **Gambar pratinjau** saat tautannya dibagikan: `public/share.jpg` (1200x630). Artikel yang punya gambar utama memakai gambarnya sendiri.
+
+Setelah deploy, periksa halaman utama, `/blogs/`, satu artikel, `/support/`, dan satu alamat yang tidak ada. Pastikan tidak ada draf yang ikut tampil, lalu kirim satu pesan kontak dan satu catatan dukungan sendiri, dan lihat apakah keduanya sampai di Gmail.
 
 ## Cara kerja Skills
 

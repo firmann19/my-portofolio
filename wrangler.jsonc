@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Sama dengan nama Worker di Cloudflare, dan menjadi bagian depan alamat situsnya.
+  "name": "my-portofolio",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+    // Alamat yang tidak ada menampilkan 404.html, bukan halaman utama.
+    "not_found_handling": "404-page"
+  }
+}

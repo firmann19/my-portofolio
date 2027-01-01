@@ -1,9 +1,9 @@
 export const site = {
   /**
    * Alamat situs setelah dideploy, misalnya 'https://nama.com', tanpa garis miring di ujung. Dipakai untuk alamat
-   * kanonis dan gambar saat tautan artikel dibagikan. Selama kosong, keduanya tidak ditulis.
+   * kanonis dan gambar saat tautannya dibagikan. Selama kosong, keduanya tidak ditulis.
    */
-  url: '',
+  url: 'https://my-portofolio.firman19ramadhan.workers.dev',
 }
 
 export const blog = {
