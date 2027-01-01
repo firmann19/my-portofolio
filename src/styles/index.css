@@ -1,0 +1,255 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * Warna halaman per tema. Aksen tembaganya seasal dengan src/config/studio.ts.
+ * Mode gelap adalah bawaan; mode terang aktif lewat data-theme="light" di <html>.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #020817;
+  --fg: #f1f5f9;
+  --muted: #a3b1c6;
+  --card: #12161e;
+  --raised: #232933;
+  --line: #323a47;
+  --accent: #d08a5b;
+  --on-accent: #0c0f15;
+  /* Seberapa redup kartu yang sedang tidak dibaca. Lebih dari ini, teksnya kurang kontras. */
+  --step-back: 18%;
+  /* Teks kesalahan di formulir. */
+  --danger: #ff9d94;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f5f9;
+  --fg: #0f172a;
+  --muted: #475569;
+  --card: #ffffff;
+  --raised: #e4e9f2;
+  --line: #d3dae6;
+  /* Lebih gelap dari studio.ts supaya teks beraksen tetap terbaca di latar terang. */
+  --accent: #9f5424;
+  --on-accent: #ffffff;
+  --step-back: 8%;
+  --danger: #b42318;
+}
+
+/*
+ * Satu layar, satu section. Lewat utility section-view tiap section paling pendek setinggi layar di bawah header, dan
+ * judulnya selalu tepat di tepi atasnya. Yang lebih panjang berakhir dengan ruang kosong yang sama. Pergantiannya ada
+ * di src/pages/home/hooks/use-section-views.ts.
+ */
+:root {
+  /* Tepi kiri dan kanan kolom halaman. Samakan dengan src/config/page-frame.ts. */
+  --page-edge: 1.25rem;
+  /* Dari tepi kolom ke tengah garis komit di Experience, Contact, dan footer. */
+  --track-x: 0.5rem;
+  /* Ruang di bawah isi terakhir tiap section. */
+  --section-end: clamp(1.75rem, 4.5svh, 3rem);
+  /* Dari judul ke isi pertamanya. */
+  --heading-space: 1.5rem;
+  /* Antar kartu pekerjaan. Di layar lebar cukup jauh supaya panel 3D tiap pekerjaan sempat tampil bersama kartunya. */
+  --row-space: 3.25rem;
+
+  @media (width >= 48rem) {
+    --page-edge: max(8%, (100% - 91rem) / 2);
+    --track-x: 0.75rem;
+    --row-space: min(14svh, 8rem);
+  }
+}
+
+/* Di HP Arka berdiri di sebelah judul, jadi isinya turun sampai kira-kira setinggi lututnya. */
+main[data-scene] {
+  @media (width < 48rem) {
+    --heading-space: 9rem;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  /* Tepi isian formulir: cukup jelas di atas kartu, sekitar 3:1. */
+  --color-field: color-mix(in srgb, var(--muted) 65%, var(--card));
+}
+
+@theme {
+  --font-sans: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Pergantian gambar proyek: gambar baru tersapu masuk, garis tembaga berjalan di tepinya. */
+  --animate-wipe-right: wipe-right 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-wipe-left: wipe-left 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-line-right: line-right 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-line-left: line-left 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+
+  /* Formulir kontak: panah dan garis di tombol selama mengirim, riak di garis, dan teks yang baru muncul. */
+  --animate-fly: fly 900ms cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  --animate-sweep: sweep 1100ms ease-in-out infinite;
+  --animate-ripple: ripple 1200ms ease-out infinite;
+  --animate-settle: settle 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+  @keyframes fly {
+    45% {
+      transform: translateX(130%);
+    }
+    45.01% {
+      transform: translateX(-130%);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+  @keyframes ripple {
+    to {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes wipe-right {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes wipe-left {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes line-right {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes line-left {
+    from {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Bingkai gambar proyek condong sedikit ke arah pointer dan ikut bergeser saat diseret. Nilainya diisi
+   project-stage.tsx. Gerak turun halamannya ada di gambarnya sendiri, lihat project-pan.ts. */
+.project-frame {
+  transform: translate3d(calc(var(--drag, 0px) + var(--lean-x, 0) * 4px), calc(var(--lean-y, 0) * 3px), 0)
+    rotateY(calc(var(--lean-x, 0) * 2.5deg)) rotateX(calc(var(--lean-y, 0) * -2deg));
+  transition: transform 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Isi kartu memudar di balik warna kartunya sendiri. Nilainya ditulis src/pages/home/hooks/use-section-views.ts. */
+[data-solid] {
+  isolation: isolate;
+}
+
+[data-solid]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  background: inherit;
+  opacity: calc(1 - var(--text-shown, 1));
+  pointer-events: none;
+}
+
+[data-fade] {
+  opacity: var(--text-shown, 1);
+}
+
+/* Penutup di belakang judul Experience: warna latar halaman yang memudar ke bawah dan ke samping. */
+.heading-cover {
+  --side: 1.25rem;
+  background: linear-gradient(to top, transparent, var(--bg) 1.5rem);
+  mask-image: linear-gradient(to right, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+
+  @media (width >= 48rem) {
+    --side: 3rem;
+  }
+}
+
+/* Cahaya yang mengikuti mouse di kartu formulir. Yang terlihat jelas hanya di tepinya. */
+.contact-glow {
+  background: radial-gradient(closest-side, var(--accent), transparent);
+}
+
+/* Kolom halaman dengan margin kiri dan kanan yang sama. */
+@utility page-frame {
+  width: 100%;
+  padding-inline: var(--page-edge);
+}
+
+@utility section-view {
+  min-height: calc(100svh - 4rem);
+  padding-bottom: var(--section-end);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4rem;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /*
+   * Kanvas 3D ada di belakang <main>. Area kosong harus meneruskan pointer
+   * ke kanvas, sedangkan teks dan kontrol tetap bisa dipakai.
+   */
+  main {
+    pointer-events: none;
+  }
+
+  main [data-away] * {
+    pointer-events: none !important;
+  }
+
+  main :is(a, button, input, textarea, h1, h2, h3, p, article, dl, label) {
+    pointer-events: auto;
+  }
+}

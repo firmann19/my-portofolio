@@ -1,0 +1,93 @@
+# Formulir untuk menulis artikel blog di Pages CMS (https://app.pagescms.org). Cara memakainya ada di README, "Menulis
+# artikel". Arti setiap pengaturan: https://pagescms.org/docs/configuration/
+# Nama field di sini harus sama dengan yang dibaca plugins/articles/articles.ts.
+
+media:
+  # Foto asli disimpan di luar public/, karena isi public/ terbit apa adanya. Versi kecilnya dibuat saat build.
+  label: Gambar
+  input: content/images
+  output: /images
+  extensions: [jpg, jpeg, png, webp]
+  # "Foto Kantor (1).JPG" disimpan sebagai "foto-kantor-1.jpg".
+  rename: safe
+  maxsize: 15MB
+
+content:
+  - name: blogs
+    label: Artikel blog
+    type: collection
+    path: content/blogs
+    description: Satu entri adalah satu artikel. Yang masih draf tidak tampil di situs.
+    subfolders: false
+    # Nama file, sekaligus alamat artikel, dibuat dari judulnya sekali saja saat artikel baru disimpan.
+    filename: '{primary}.md'
+    operations:
+      # Mengganti nama file berarti mengganti alamat, jadi tautan yang sudah dibagikan akan mati.
+      rename: false
+    create:
+      label: Tulis artikel
+    view:
+      primary: title
+      fields: [title, date, topic, draft]
+      sort: [date, title]
+      search: [title, summary]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Judul
+        type: string
+        required: true
+        description: Alamat artikel dibuat dari judul pertama kali disimpan. Mengubah judul setelah itu tidak mengubah alamatnya.
+        # Huruf yang tidak bisa menjadi alamat ditolak di sini, supaya tidak baru ketahuan saat build.
+        pattern:
+          regex: '^(?=.*[A-Za-z0-9])[ -~\u00A0-\u00B4\u00B6-\u00C5\u00C7-\u00CF\u00D1-\u00D7\u00D9-\u00DD\u00E0-\u00E5\u00E7-\u00EF\u00F1-\u00F7\u00F9-\u00FD\u00FF\u2010-\u2027\u2030-\u205E\u20AC\u2122]+$'
+          message: Pakai huruf biasa, angka, dan tanda baca. Emoji dan huruf selain Latin tidak bisa dipakai.
+        options:
+          maxlength: 90
+      - name: summary
+        label: Ringkasan
+        type: text
+        required: true
+        description: Satu atau dua kalimat. Tampil di daftar artikel, di Google, dan saat tautannya dibagikan.
+        options:
+          maxlength: 200
+      - name: date
+        label: Tanggal terbit
+        type: date
+        required: true
+        description: Hanya untuk ditampilkan dan mengurutkan. Artikel tidak menunggu sampai tanggal ini.
+      - name: topic
+        label: Topik
+        type: select
+        required: true
+        options:
+          values: [Planning, Design, Development, Performance, Maintenance]
+      - name: cover
+        label: Gambar utama
+        type: image
+        description: Boleh kosong. Paling bagus foto mendatar dengan lebar 1600 piksel atau lebih.
+      - name: coverAlt
+        label: Isi gambar utama
+        type: string
+        description: Satu kalimat tentang apa yang terlihat, untuk pengunjung yang tidak bisa melihat gambarnya.
+        options:
+          maxlength: 200
+      - name: draft
+        label: Masih draf
+        type: boolean
+        default: true
+        description: Selama aktif, artikel belum tampil di situs. Matikan kalau sudah siap terbit.
+      - name: body
+        label: Isi artikel
+        type: rich-text
+        required: true
+        description: Ketik "/" untuk menambah judul bagian, gambar, atau tabel. Untuk keterangan gambar, tulis satu paragraf miring tepat di bawahnya.
+        options:
+          # Tanpa mode Source, karena HTML yang diketik di sana tidak dipakai di situs.
+          switcher: false
+
+settings:
+  # Menyembunyikan editor untuk file ini, supaya formulirnya tidak berubah tanpa sengaja.
+  config: false

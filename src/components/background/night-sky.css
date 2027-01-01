@@ -1,0 +1,219 @@
+/*
+ * Latar malam. Semua gerak hanya transform, jadi dikerjakan compositor tanpa menggambar ulang.
+ * Bulan duduk di belakang bahu tokoh 3D di hero, agak ke kanan, jauh dari kolom teks.
+ */
+.night-sky {
+  --moon-x: 79%;
+  --moon-y: 30%;
+  --moon-size: min(35vh, 24vw);
+  --moon-opacity: 0.85;
+  --star: #cbd5e1;
+  --star-opacity: 0.8;
+  /* Sama dengan warna aksen di src/config/studio.ts. */
+  --lit: #d08a5b;
+
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+:root[data-theme='light'] .night-sky {
+  --moon-opacity: 0.7;
+  --star: #64748b;
+  --star-opacity: 0.62;
+  --lit: #b5652f;
+}
+
+.night-sky-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--star);
+  opacity: var(--star-opacity);
+}
+
+.night-sky-stars text {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  /* Tanpa ligatur: => tetap dua karakter, seperti di editor. */
+  font-variant-ligatures: none;
+  text-anchor: middle;
+}
+
+/* Di halaman blog teksnya panjang, jadi bintang hanya ada di tepi dan di kolom kanan. */
+.night-sky:not([data-section]) .night-sky-stars {
+  mask-image: linear-gradient(to right, #000 5%, transparent 9% 60%, #000 70%);
+}
+
+/* Rasi commit. Lebarnya mengikuti margin halaman, jadi tidak pernah masuk ke kolom teks. */
+.night-sky-graph {
+  position: absolute;
+  opacity: 0.62;
+}
+
+.night-sky-graph.night-sky-wide {
+  right: max(0.9%, (100% - 91rem) / 4 - 50px);
+  top: 21%;
+  height: min(58vh, 520px);
+  aspect-ratio: 100 / 520;
+}
+
+.night-sky-graph.night-sky-small {
+  display: none;
+}
+
+.night-sky-graph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--star);
+  stroke: none;
+}
+
+.night-sky-graph line {
+  stroke: var(--star);
+  stroke-width: 0.8;
+  opacity: 0.38;
+}
+
+.night-sky-commit {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lit) 0 9%, color-mix(in srgb, var(--lit) 30%, transparent) 16%, transparent 68%);
+  opacity: 0;
+  animation: night-sky-commit 21s ease-in-out infinite;
+}
+
+.night-sky-moon {
+  position: absolute;
+  left: var(--moon-x);
+  top: var(--moon-y);
+  width: var(--moon-size);
+  aspect-ratio: 1;
+  opacity: var(--moon-opacity);
+  transform: translate(-50%, -50%);
+  transition: opacity 1.2s ease-out;
+}
+
+.night-sky-moon > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.night-sky-glow {
+  scale: 2.5;
+}
+
+/* Hanya hero dan kontak yang kolom kanannya kosong. Di bagian lain, termasuk yang baru nanti, bulannya meredup. */
+.night-sky:not([data-section='hero'], [data-section='contact']) .night-sky-moon {
+  opacity: calc(var(--moon-opacity) * 0.6);
+}
+
+/* Kabutnya tipis di kiri, supaya tidak lewat di belakang teks. */
+.night-sky-mist {
+  position: absolute;
+  left: 24%;
+  width: 96%;
+  animation: night-sky-drift 95s ease-in-out -20s infinite alternate;
+}
+
+.night-sky-mist-high {
+  top: 14%;
+  height: 34%;
+  opacity: 0.6;
+}
+
+.night-sky-mist-low {
+  top: 38%;
+  height: 44%;
+  animation-duration: 70s;
+  animation-direction: alternate-reverse;
+}
+
+.night-sky[data-still] :is(.night-sky-mist, .night-sky-commit) {
+  animation-play-state: paused;
+}
+
+/* Di HP teks memenuhi bagian atas layar, jadi bulannya kecil dan turun ke belakang tokoh 3D. */
+@media (width < 48rem) {
+  .night-sky {
+    --moon-x: 70%;
+    --moon-y: 65%;
+    --moon-size: 42vw;
+    --moon-opacity: 0.75;
+  }
+
+  .night-sky-mist {
+    left: -20%;
+    width: 150%;
+  }
+
+  .night-sky-mist-high {
+    top: 48%;
+    height: 24%;
+  }
+
+  .night-sky-mist-low {
+    top: 60%;
+    height: 32%;
+  }
+
+  .night-sky .night-sky-wide {
+    display: none;
+  }
+
+  .night-sky-graph.night-sky-small {
+    display: block;
+    right: 5%;
+    top: 74px;
+    width: 116px;
+    aspect-ratio: 130 / 36;
+    transition: opacity 600ms ease-out;
+  }
+
+  /* Hanya di hero tempat itu kosong. */
+  .night-sky:not([data-section='hero']) .night-sky-small {
+    opacity: 0;
+  }
+}
+
+/* Di layar sempit, teks halaman blog mengisi seluruh lebarnya. */
+@media (width < 64rem) {
+  .night-sky:not([data-section]) :is(.night-sky-moon, .night-sky-graph, text) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-sky :is(.night-sky-moon, .night-sky-graph) {
+    transition: none;
+  }
+}
+
+@keyframes night-sky-drift {
+  to {
+    transform: translateX(-12%);
+  }
+}
+
+@keyframes night-sky-commit {
+  0%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+}
